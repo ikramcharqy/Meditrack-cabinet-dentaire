@@ -1,0 +1,40 @@
+@startuml
+enum Role {
+  patient
+  dentiste
+  assistant
+  admin
+}
+class User {
+  firstName
+  lastName
+  email
+  phone
+  password (bcrypt)
+  role
+  title
+  active
+  lastLoginAt
+  lockUntil
+}
+class Specialty {
+  slug
+  name
+  icon
+  description
+  active
+}
+class TwoFactorChallenge {
+  codeHash
+  attempts
+  expiresAt
+}
+class PasswordResetToken {
+  tokenHash
+  expiresAt
+}
+User --> Role
+User "0..*" --> "0..1" Specialty
+TwoFactorChallenge "0..*" --> "1" User
+PasswordResetToken "0..*" --> "1" User
+@enduml

@@ -1,0 +1,31 @@
+@startuml
+left to right direction
+actor Visiteur
+actor Utilisateur
+actor Patient
+actor Dentiste
+actor Assistant
+actor Admin
+Patient --|> Utilisateur
+Dentiste --|> Utilisateur
+Assistant --|> Utilisateur
+Admin --|> Utilisateur
+rectangle MediTrack {
+  usecase "S'inscrire (compte patient)" as UC1
+  usecase "Se connecter" as UC2
+  usecase "Valider le code 2FA" as UC3
+  usecase "Réinitialiser le mot de passe" as UC4
+  usecase "Consulter son profil" as UC5
+  usecase "Lister les utilisateurs" as UC6
+  usecase "Modifier le rôle d'un utilisateur" as UC7
+  usecase "Activer / désactiver un compte" as UC8
+}
+Visiteur --> UC1
+Visiteur --> UC4
+Utilisateur --> UC2
+Utilisateur --> UC5
+UC2 .> UC3 : <<include>>
+Admin --> UC6
+Admin --> UC7
+Admin --> UC8
+@enduml
