@@ -1,0 +1,28 @@
+@startuml
+actor Utilisateur
+participant "Angular" as Front
+participant "API Express" as API
+database "MongoDB" as DB
+participant "Service e-mail" as Mail
+Utilisateur -> Front : saisit e-mail et mot de passe
+Front -> API : POST /api/auth/login
+API -> DB : cherche le User, vérifie bcrypt, compte actif, blocage
+alt identifiants invalides
+  API --> Front : 401
+else compte bloqué
+  API --> Front : 423
+else identifiants valides
+  API -> DB : crée TwoFactorChallenge (code haché, expire en 5 min)
+  API -> Mail : envoie le code à 6 chiffres
+  API --> Front : 202 + challengeId
+  Utilisateur -> Front : saisit le code
+  Front -> API : POST /api/auth/2fa/verify (challengeId, code)
+  API -> DB : vérifie code, expiration, tentatives
+  alt code incorrect
+    API --> Front : erreur (3 essais max, puis 423 : blocage 15 min)
+  else code correct
+    API --> Front : 200 + JWT {sub, role}
+    Front -> Front : stocke le token
+  end
+end
+@enduml
