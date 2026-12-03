@@ -4,7 +4,9 @@ Application de gestion d'un cabinet dentaire : dossiers patients avec schéma de
 
 Stack : Angular 17 (front) · Express + MongoDB (API) · Docker.
 
-Backlog : projet Jira **MED** (4 sprints d'une semaine).
+Backlog : projet Jira **MTD** (4 sprints d'une semaine).
+
+Documentation : [architecture technique](docs/architecture.md) · [guide de déploiement Docker](docs/deploiement-docker.md) · [diagrammes UML](docs/uml).
 
 ## Structure
 
@@ -46,4 +48,4 @@ Les données MongoDB et les fichiers envoyés sont gardés dans les volumes `mon
 
 ## Convention Git
 
-Une branche par ticket Jira, avec la clé dans le nom et les commits : `MED-12-docker`, `MED-12 ajoute docker-compose`.
+Une branche par ticket Jira, avec la clé dans le nom et les commits : `MTD-8-docker`, `MTD-8 ajoute docker-compose`.
