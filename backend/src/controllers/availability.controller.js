@@ -1,3 +1,4 @@
+const Appointment = require('../models/Appointment');
 const Availability = require('../models/Availability');
 const User = require('../models/User');
 const ApiError = require('../utils/ApiError');
@@ -46,10 +47,15 @@ exports.slots = async (req, res) => {
   if (to > addDays(from, MAX_RANGE_DAYS - 1)) throw ApiError.badRequest(`Période limitée à ${MAX_RANGE_DAYS} jours`);
 
   const availability = (await Availability.findOne({ dentist: req.params.dentistId }).lean()) || EMPTY;
-  res.json({
-    slotDuration: availability.slotDuration,
-    from,
-    to,
-    days: buildSlots(availability, from, to)
-  });
+    // Les creneaux deja reserves ne sont plus proposes
+  const booked = await Appointment.find({
+    dentist: req.params.dentistId, status: 'confirme', date: { $gte: from, $lte: to }
+  }).select('date start').lean();
+  const taken = new Set(booked.map((a) => `${a.date}|${a.start}`));
+  const days = buildSlots(availability, from, to).map((day) => ({
+    ...day,
+    slots: day.slots.filter((slot) => !taken.has(`${day.date}|${slot.start}`))
+  }));
+
+  res.json({ slotDuration: availability.slotDuration, from, to, days });
 };
