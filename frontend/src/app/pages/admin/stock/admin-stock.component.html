@@ -1,0 +1,111 @@
+<header class="page-header">
+  <h1>Stock des fournitures</h1>
+  <button type="button" class="primary" (click)="edit()" [disabled]="busy || loading || !!loadError">
+    Ajouter une fourniture
+  </button>
+</header>
+
+<p *ngIf="message" class="notice success" role="status">{{ message }}</p>
+<p *ngIf="error" class="notice error" role="alert">{{ error }}</p>
+<p *ngIf="loading" role="status">Chargement du stock…</p>
+<div *ngIf="loadError" class="notice error" role="alert">
+  {{ loadError }} <button type="button" (click)="load()">Réessayer</button>
+</div>
+
+<section *ngIf="mode" class="card editor" aria-labelledby="stock-action-title">
+  <h2 id="stock-action-title" [ngSwitch]="mode">
+    <ng-container *ngSwitchCase="'edit'">{{ selected ? 'Modifier la fourniture' : 'Nouvelle fourniture' }}</ng-container>
+    <ng-container *ngSwitchCase="'usage'">Enregistrer une sortie · {{ selected?.name }}</ng-container>
+    <ng-container *ngSwitchCase="'history'">Dernières sorties · {{ selected?.name }}</ng-container>
+    <ng-container *ngSwitchCase="'archive'">Retirer {{ selected?.name }} du stock</ng-container>
+  </h2>
+
+  <form *ngIf="mode === 'edit'" #supplyForm="ngForm" (ngSubmit)="save()">
+    <div class="fields">
+      <label>Nom <input type="text" name="name" [(ngModel)]="name" maxlength="120" required></label>
+      <label>Quantité <input type="number" name="quantity" [(ngModel)]="quantity" min="0" step="1" required></label>
+      <label>Seuil minimal
+        <input type="number" name="minimumQuantity" [(ngModel)]="minimumQuantity" min="0" step="1" required>
+      </label>
+    </div>
+    <div class="actions">
+      <button type="submit" class="primary" [disabled]="busy || supplyForm.invalid || !name.trim() ||
+        !isWholeNumber(quantity) || !isWholeNumber(minimumQuantity)">Enregistrer</button>
+      <button type="button" (click)="close()" [disabled]="busy">Annuler</button>
+    </div>
+  </form>
+
+  <form *ngIf="mode === 'usage' && selected as supply" #usageForm="ngForm" (ngSubmit)="record()">
+    <p>Quantité disponible · {{ supply.quantity }}</p>
+    <div class="fields">
+      <label>Quantité utilisée
+        <input type="number" name="usageQuantity" [(ngModel)]="usageQuantity"
+          min="1" [max]="supply.quantity" step="1" required>
+      </label>
+    </div>
+    <div class="actions">
+      <button type="submit" class="primary" [disabled]="busy || usageForm.invalid ||
+        !isWholeNumber(usageQuantity, 1)">Enregistrer la sortie</button>
+      <button type="button" (click)="close()" [disabled]="busy">Annuler</button>
+    </div>
+  </form>
+
+  <ng-container *ngIf="mode === 'history'">
+    <p *ngIf="busy" role="status">Chargement des sorties…</p>
+    <p *ngIf="!busy && !error && movements.length === 0">Aucune sortie enregistrée.</p>
+    <ul *ngIf="movements.length" class="movements">
+      <li *ngFor="let movement of movements">
+        <time [attr.datetime]="movement.recordedAt">{{ movement.recordedAt | date:'dd/MM/yyyy HH:mm' }}</time>
+        <strong>−{{ movement.quantity }}</strong>
+        <span>{{ movement.recordedByName }}</span>
+      </li>
+    </ul>
+    <button type="button" (click)="close()" [disabled]="busy">Fermer</button>
+  </ng-container>
+
+  <ng-container *ngIf="mode === 'archive'">
+    <p>Cette fourniture disparaîtra de la liste active. Ses sorties seront conservées.</p>
+    <div class="actions">
+      <button type="button" class="danger" (click)="archive()" [disabled]="busy">Retirer du stock</button>
+      <button type="button" (click)="close()" [disabled]="busy">Annuler</button>
+    </div>
+  </ng-container>
+</section>
+
+<ng-container *ngIf="!loading && !loadError">
+  <p *ngIf="lowCount" class="notice warning" role="status">
+    {{ lowCount }} {{ lowCount === 1 ? 'fourniture sous le seuil minimal' : 'fournitures sous le seuil minimal' }}
+  </p>
+  <p *ngIf="!supplies.length" class="card">Aucune fourniture dans le stock.</p>
+  <div *ngIf="supplies.length" class="card table-wrap" role="region" aria-label="Liste des fournitures" tabindex="0">
+    <table>
+      <thead><tr>
+        <th scope="col">Fourniture</th><th scope="col">Quantité</th><th scope="col">Seuil minimal</th>
+        <th scope="col">État</th><th scope="col">Actions</th>
+      </tr></thead>
+      <tbody>
+        <tr *ngFor="let supply of supplies">
+          <th scope="row">{{ supply.name }}</th>
+          <td>{{ supply.quantity }}</td>
+          <td>{{ supply.minimumQuantity }}</td>
+          <td>
+            <span *ngIf="supply.belowMinimum" class="badge warning">Stock bas</span>
+            <span *ngIf="!supply.belowMinimum">Au seuil ou au-dessus</span>
+          </td>
+          <td>
+            <div class="actions">
+              <button type="button" (click)="use(supply)" [disabled]="busy || supply.quantity === 0"
+                [attr.aria-label]="'Sortie · ' + supply.name">Sortie</button>
+              <button type="button" (click)="history(supply)" [disabled]="busy"
+                [attr.aria-label]="'Historique · ' + supply.name">Historique</button>
+              <button type="button" (click)="edit(supply)" [disabled]="busy"
+                [attr.aria-label]="'Modifier · ' + supply.name">Modifier</button>
+              <button type="button" (click)="select('archive', supply)" [disabled]="busy"
+                [attr.aria-label]="'Retirer · ' + supply.name">Retirer</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</ng-container>
