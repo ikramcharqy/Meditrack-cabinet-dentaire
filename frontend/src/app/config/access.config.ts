@@ -9,6 +9,7 @@ export const ADMIN_PAGE_ROLES: Record<string, Role[]> = {
   'rendez-vous': ['admin', 'dentiste', 'assistant'],
   patients: ['dentiste', 'assistant'],
   disponibilites: ['dentiste'],
+  stock: ['assistant'],
   soins: ['admin'],
   messages: ['admin'],
   avis: ['admin'],
