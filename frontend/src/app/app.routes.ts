@@ -88,6 +88,12 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/admin/availability/admin-availability.component').then(m => m.AdminAvailabilityComponent)
       },
       {
+        path: 'stock',
+        canActivate: [roleGuard],
+        data: { roles: ADMIN_PAGE_ROLES['stock'] },
+        loadComponent: () => import('./pages/admin/stock/admin-stock.component').then(m => m.AdminStockComponent)
+      },
+      {
         path: 'soins',
         canActivate: [roleGuard],
         data: { roles: ADMIN_PAGE_ROLES['soins'] },
