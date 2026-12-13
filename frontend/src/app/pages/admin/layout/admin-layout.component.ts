@@ -39,6 +39,10 @@ import { ADMIN_PAGE_ROLES, ROLE_LABELS } from '../../../config/access.config';
               <span class="material-symbols-outlined">folder_shared</span>
               <span>Patients</span>
             </a>
+            <a *ngIf="can('agenda')" routerLink="/admin/agenda" routerLinkActive="active" class="nav-item" (click)="closeMobileMenu()">
+              <span class="material-symbols-outlined">calendar_view_week</span>
+              <span>Mon agenda</span>
+            </a>
             <a *ngIf="can('disponibilites')" routerLink="/admin/disponibilites" routerLinkActive="active" class="nav-item" (click)="closeMobileMenu()">
               <span class="material-symbols-outlined">event_available</span>
               <span>Disponibilités</span>
@@ -113,6 +117,10 @@ import { ADMIN_PAGE_ROLES, ROLE_LABELS } from '../../../config/access.config';
           <a *ngIf="can('patients')" routerLink="/admin/patients" routerLinkActive="active" class="mobile-nav-item" (click)="closeMobileMenu()">
             <span class="material-symbols-outlined">folder_shared</span>
             <span>Patients</span>
+          </a>
+          <a *ngIf="can('agenda')" routerLink="/admin/agenda" routerLinkActive="active" class="mobile-nav-item" (click)="closeMobileMenu()">
+            <span class="material-symbols-outlined">calendar_view_week</span>
+            <span>Mon agenda</span>
           </a>
           <a *ngIf="can('disponibilites')" routerLink="/admin/disponibilites" routerLinkActive="active" class="mobile-nav-item" (click)="closeMobileMenu()">
             <span class="material-symbols-outlined">event_available</span>
