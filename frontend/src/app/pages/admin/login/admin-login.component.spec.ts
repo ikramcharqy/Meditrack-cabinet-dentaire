@@ -58,6 +58,15 @@ describe('AdminLoginComponent', () => {
     expect(router.navigateByUrl).toHaveBeenCalledWith('/mon-dossier');
   });
 
+  it('renvoie le patient au lien d’annulation après connexion', () => {
+    const url = '/rendez-vous/507f1f77bcf86cd799439011/annuler';
+    component.returnUrl = url;
+    fill();
+    component.onSubmit();
+    http.expectOne('/api/auth/login').flush({ token: fakeJwt('patient'), tokenType: 'Bearer', email: 'p@b.ma', role: 'patient' });
+    expect(router.navigateByUrl).toHaveBeenCalledWith(url);
+  });
+
   it('refuse un code qui n’a pas 6 chiffres', () => {
     component.challengeId = 'c1';
     component.codeForm.setValue({ code: '12' });

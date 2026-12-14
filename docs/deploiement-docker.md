@@ -66,6 +66,13 @@ Crée le compte admin (`ADMIN_EMAIL` / `ADMIN_PASSWORD`), les spécialités et l
 
 Sans SMTP, le code 2FA se lit avec : `docker compose logs -f api`.
 
+### Notifications de rendez-vous
+
+- Renseigner `PUBLIC_URL` avec l’adresse du site ouverte par les patients. Le lien d’annulation renvoie vers cette adresse et demande une connexion au compte ayant réservé.
+- Renseigner `SMTP_HOST`, `SMTP_PORT` et, si nécessaire, `SMTP_USER` et `SMTP_PASS` pour activer les e-mails de confirmation. En recette, utiliser un serveur de capture SMTP tel que Mailpit.
+- Renseigner `TWILIO_TEST_ACCOUNT_SID` et `TWILIO_TEST_AUTH_TOKEN` avec des [identifiants de test Twilio](https://www.twilio.com/docs/iam/test-credentials). Le numéro de test de Twilio est utilisé comme expéditeur et le destinataire ne reçoit aucun SMS réel.
+- Les nouvelles réservations génèrent un rappel 24 heures avant le rendez-vous, ou dès la réservation si elle intervient dans ces 24 heures. Le numéro vient du compte patient. Le fuseau du cabinet est `Africa/Casablanca` par défaut et peut être défini avec `CABINET_TZ`.
+
 ## Commandes utiles
 
 | Action | Commande |

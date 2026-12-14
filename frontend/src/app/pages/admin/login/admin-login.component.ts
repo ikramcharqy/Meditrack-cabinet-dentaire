@@ -387,12 +387,12 @@ export class AdminLoginComponent implements OnInit, AfterViewInit {
   ) {}
 
   ngOnInit(): void {
+    this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/admin/tableau-de-bord';
     if (this.authService.isLoggedIn()) {
-      this.router.navigate(['/admin/tableau-de-bord']);
+      if (this.authService.hasRole('patient')) this.router.navigateByUrl(this.patientDestination());
+      else this.router.navigate(['/admin/tableau-de-bord']);
       return;
     }
-
-    this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/admin/tableau-de-bord';
 
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
@@ -484,8 +484,11 @@ export class AdminLoginComponent implements OnInit, AfterViewInit {
 
   private redirectAfterLogin(response: JwtAuthResponse): void {
     const isStaff = STAFF_ROLES.includes(response.role);
-    // Un patient arrive dans son espace « Mon dossier »
-    this.router.navigateByUrl(isStaff ? this.returnUrl : '/mon-dossier');
+    this.router.navigateByUrl(isStaff ? this.returnUrl : this.patientDestination());
+  }
+
+  private patientDestination(): string {
+    return /^\/rendez-vous\/[a-f\d]{24}\/annuler$/i.test(this.returnUrl) ? this.returnUrl : '/mon-dossier';
   }
 
   private describeError(err: any): string {

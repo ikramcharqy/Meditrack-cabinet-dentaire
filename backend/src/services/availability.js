@@ -48,6 +48,21 @@ function cabinetNow(now = new Date()) {
   return { date: `${parts.year}-${parts.month}-${parts.day}`, minutes: Number(parts.hour) * 60 + Number(parts.minute) };
 }
 
+/** Traduit une heure du cabinet en instant UTC, y compris les changements d'heure. */
+function cabinetStart(date, start) {
+  const local = Date.parse(`${date}T${start}:00Z`);
+  const offsets = [-1, 1].map((day) => {
+    const sample = local + day * 86400000;
+    const wall = cabinetNow(new Date(sample));
+    return Date.parse(`${wall.date}T00:00:00Z`) + wall.minutes * 60000 - sample;
+  });
+  const candidates = offsets.map((offset) => local - offset).filter((candidate) => {
+    const wall = cabinetNow(new Date(candidate));
+    return wall.date === date && wall.minutes === toMinutes(start);
+  });
+  return candidates.length ? new Date(Math.min(...candidates)) : null;
+}
+
 /**
  * Créneaux libres jour par jour entre `from` et `to` inclus.
  * Les jours fermés n'ont aucun créneau ; aujourd'hui, les créneaux déjà commencés sont retirés.
@@ -76,4 +91,4 @@ function buildSlots({ slotDuration, weekly, closedDays }, from, to, now = cabine
   return days;
 }
 
-module.exports = { DAY_NAMES, TIME_RE, toMinutes, addDays, findOverlap, overlapMessage, cabinetNow, buildSlots };
+module.exports = { DAY_NAMES, TIME_RE, toMinutes, addDays, findOverlap, overlapMessage, cabinetNow, cabinetStart, buildSlots };

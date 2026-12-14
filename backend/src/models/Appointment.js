@@ -2,6 +2,13 @@ const mongoose = require('mongoose');
 
 const STATUSES = ['confirme', 'annule'];
 
+const deliverySchema = new mongoose.Schema({
+  nextAttemptAt: Date,
+  attempts: { type: Number, default: 0 },
+  sentAt: Date,
+  failedAt: Date
+}, { _id: false });
+
 /** Rendez-vous pris par un patient chez un dentiste, sur un creneau de ses disponibilites. */
 const appointmentSchema = new mongoose.Schema(
   {
@@ -10,6 +17,9 @@ const appointmentSchema = new mongoose.Schema(
     date: { type: String, required: true },
     start: { type: String, required: true },
     end: { type: String, required: true },
+    startsAt: { type: Date, select: false },
+    confirmationEmail: { type: deliverySchema, select: false },
+    reminderSms: { type: deliverySchema, select: false },
     reason: { type: String, trim: true, maxlength: 200 },
     status: { type: String, enum: STATUSES, default: 'confirme' }
   },
@@ -28,9 +38,15 @@ appointmentSchema.set('toJSON', {
   transform: (_doc, ret) => {
     ret.id = ret._id;
     delete ret._id;
+    delete ret.startsAt;
+    delete ret.confirmationEmail;
+    delete ret.reminderSms;
     return ret;
   }
 });
+
+appointmentSchema.index({ status: 1, 'confirmationEmail.nextAttemptAt': 1, startsAt: 1 });
+appointmentSchema.index({ status: 1, 'reminderSms.nextAttemptAt': 1, startsAt: 1 });
 
 module.exports = mongoose.model('Appointment', appointmentSchema);
 module.exports.STATUSES = STATUSES;

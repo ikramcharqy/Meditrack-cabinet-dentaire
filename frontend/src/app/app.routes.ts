@@ -25,6 +25,13 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/my-record/my-record.component').then(m => m.MyRecordComponent)
   },
   {
+    path: 'rendez-vous/:id/annuler',
+    canActivate: [roleGuard],
+    data: { roles: ['patient'] },
+    loadComponent: () => import('./pages/cancel-appointment/cancel-appointment.component')
+      .then(m => m.CancelAppointmentComponent)
+  },
+  {
     path: 'admin/connexion',
     component: AdminLoginComponent
   },

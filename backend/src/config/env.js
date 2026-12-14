@@ -18,6 +18,10 @@ const env = {
     pass: process.env.SMTP_PASS || '',
     from: process.env.MAIL_FROM || 'MediTrack <no-reply@meditrack.ma>'
   },
+  twilioTest: {
+    accountSid: process.env.TWILIO_TEST_ACCOUNT_SID || '',
+    authToken: process.env.TWILIO_TEST_AUTH_TOKEN || ''
+  },
   authRateWindowMs: Number(process.env.AUTH_RATE_WINDOW_MS) || 15 * 60 * 1000
 };
 
